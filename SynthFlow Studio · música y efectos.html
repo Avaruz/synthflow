@@ -2372,14 +2372,6 @@
                 }
             });
 
-            // SFX Pad Buttons
-            document.querySelectorAll('.sfx-pad').forEach(pad => {
-                pad.addEventListener('click', () => {
-                    const sfxType = pad.getAttribute('data-sfx');
-                    triggerSFX(sfxType);
-                });
-            });
-
             // Keyboard Shortcuts [1 - 6] for SFX Pads & [Space] for Play/Pause
             const keyMap = {
                 '1': 'whoosh',
