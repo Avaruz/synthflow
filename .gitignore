@@ -1,3 +1,4 @@
 synthflow-out/
 *.wav
 node_modules/
+config.json

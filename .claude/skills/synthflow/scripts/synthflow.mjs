@@ -21,7 +21,8 @@ Opciones de pista:
   --bpm 60-145  --cutoff 400-12000  --wobble 0-100  --transpose -5..7
 Comunes:
   --out DIR                carpeta de salida (por defecto ./synthflow-out)
-  --html RUTA              HTML de la app (por defecto, el .html de SynthFlow en la raíz del proyecto)
+  --html RUTA              HTML de la app; se recuerda en config.json para las siguientes veces
+                           (sin --html: SYNTHFLOW_HTML, la ruta recordada, la raíz del proyecto o la carpeta actual)
   --browser RUTA           ejecutable de Edge/Chrome (por defecto se autodetecta)`;
 
 function parseArgs(argv) {
@@ -41,13 +42,38 @@ function parseArgs(argv) {
   return { cmd, opts };
 }
 
+// Ruta recordada del HTML: config.json en la carpeta del skill (específico de cada máquina, fuera de git).
+const CONFIG = join(HERE, '..', 'config.json');
+
+function readConfig() {
+  try { return JSON.parse(readFileSync(CONFIG, 'utf8')); } catch { return {}; }
+}
+
+function findSynthflowHtml(dir) {
+  try {
+    const hit = readdirSync(dir).find(f => /^SynthFlow.*\.html$/i.test(f));
+    return hit ? join(dir, hit) : null;
+  } catch { return null; }
+}
+
+// Orden: --html (y se recuerda) > SYNTHFLOW_HTML > config.json > raíz del proyecto del skill > carpeta actual.
 function findHtml(explicit) {
-  if (explicit) return resolve(explicit);
-  // La skill vive en <proyecto>/.claude/skills/synthflow/scripts
-  const root = resolve(HERE, '..', '..', '..', '..');
-  const hit = readdirSync(root).find(f => /^SynthFlow.*\.html$/i.test(f));
-  if (!hit) throw new Error(`No encuentro el HTML de SynthFlow en ${root}; usa --html`);
-  return join(root, hit);
+  if (explicit) {
+    const path = resolve(explicit);
+    if (!existsSync(path)) throw new Error(`No existe el HTML: ${path}`);
+    writeFileSync(CONFIG, JSON.stringify({ ...readConfig(), html: path }, null, 2) + '\n');
+    return path;
+  }
+  const candidates = [
+    process.env.SYNTHFLOW_HTML,
+    readConfig().html,
+    // Si el skill vive dentro del proyecto: <proyecto>/.claude/skills/synthflow/scripts
+    findSynthflowHtml(resolve(HERE, '..', '..', '..', '..')),
+    findSynthflowHtml(process.cwd()),
+  ].filter(Boolean);
+  const hit = candidates.find(p => existsSync(p));
+  if (!hit) throw new Error('No encuentro el HTML de SynthFlow; pasa --html <ruta> una vez y quedará recordada');
+  return hit;
 }
 
 function findBrowser(explicit) {

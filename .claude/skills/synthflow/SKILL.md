@@ -1,13 +1,15 @@
 ---
 name: synthflow
-description: Genera música procedural (lo-fi, synthwave) y efectos de sonido (whoosh, impact, riser, uiclick, glitch, braaam) como archivos WAV con la app SynthFlow Studio de este proyecto. Úsalo cuando haga falta una pista, un loop, stems o un SFX en audio, o para consultar los acordes y la melodía de una semilla.
+description: Genera música procedural (lo-fi, synthwave) y efectos de sonido (whoosh, impact, riser, uiclick, glitch, braaam) como archivos WAV con la app SynthFlow Studio. Úsalo cuando haga falta una pista, un loop, stems o un SFX en audio, o para consultar los acordes y la melodía de una semilla.
 ---
 
 # SynthFlow
 
-SynthFlow Studio es un HTML de una sola página (en la raíz del proyecto) que sintetiza todo con Web Audio: sin samples, determinista por **semilla**. `scripts/synthflow.mjs` lo abre en Edge/Chrome headless, ajusta su `state` y llama a las mismas funciones de exportación que los botones, así que los WAV son idénticos a los que descargaría un usuario.
+SynthFlow Studio es un HTML de una sola página que sintetiza todo con Web Audio: sin samples, determinista por **semilla**. `scripts/synthflow.mjs` lo abre en Edge/Chrome headless, ajusta su `state` y llama a las mismas funciones de exportación que los botones, así que los WAV son idénticos a los que descargaría un usuario.
 
 Requisitos: Node ≥ 22 y Edge o Chrome instalados. Sin `npm install`.
+
+En los comandos, `<skill>` es la carpeta de este SKILL.md (el "base directory" con que se carga el skill). El script localiza el HTML solo si el skill está dentro del proyecto SynthFlow, si la carpeta actual contiene el HTML o si ya se le pasó `--html` alguna vez (la ruta queda en `<skill>/config.json`). Si responde "No encuentro el HTML de SynthFlow", pide la ruta al usuario y pásala con `--html`.
 
 ## Pasos
 
@@ -17,13 +19,13 @@ Requisitos: Node ≥ 22 y Edge o Chrome instalados. Sin `npm install`.
 4. **Hecho** cuando cada archivo pedido aparece en `files` con `bytes` > 0 y lo has nombrado al usuario con su ruta completa, junto con género, semilla y BPM.
 
 ```powershell
-node .claude/skills/synthflow/scripts/synthflow.mjs info  --genre synthwave --seed 4821
-node .claude/skills/synthflow/scripts/synthflow.mjs track --genre lofi --seed 4821 --bars 8 --fade --out audio
-node .claude/skills/synthflow/scripts/synthflow.mjs track --genre synthwave --seconds 60 --bits 24 --stems --out audio/stems
-node .claude/skills/synthflow/scripts/synthflow.mjs sfx   --type all --pitch 0.8 --out audio/sfx
+node <skill>/scripts/synthflow.mjs info  --genre synthwave --seed 4821
+node <skill>/scripts/synthflow.mjs track --genre lofi --seed 4821 --bars 8 --fade --out audio
+node <skill>/scripts/synthflow.mjs track --genre synthwave --seconds 60 --bits 24 --stems --out audio/stems
+node <skill>/scripts/synthflow.mjs sfx   --type all --pitch 0.8 --out audio/sfx
 ```
 
-`node .claude/skills/synthflow/scripts/synthflow.mjs` sin argumentos imprime la ayuda completa.
+`node <skill>/scripts/synthflow.mjs` sin argumentos imprime la ayuda completa.
 
 ## Parámetros
 
