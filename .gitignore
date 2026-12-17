@@ -1,0 +1,3 @@
+synthflow-out/
+*.wav
+node_modules/
